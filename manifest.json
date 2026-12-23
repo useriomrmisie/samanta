@@ -1,8 +1,8 @@
 {
   "name": "Саманта",
   "short_name": "Саманта",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#000000",
