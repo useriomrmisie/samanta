@@ -1,9 +1,15 @@
-const CACHE = 'samanta-v3';
+const CACHE = 'samanta-v5';
 const ASSETS = [
-  '/', '/index.html', '/manifest.json',
-  '/load.jpg', '/bg.jpg',
-  '/pass.jpg', '/snils.jpg', '/inn.jpg',
-  '/icon-192.png', '/icon-512.png'
+  './',
+  './index.html',
+  './manifest.json',
+  './load.jpg',
+  './bg.jpg',
+  './pass.jpg',
+  './snils.jpg',
+  './inn.jpg',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', e => {
@@ -27,7 +33,7 @@ self.addEventListener('fetch', e => {
         const copy = resp.clone();
         caches.open(CACHE).then(c => c.put(e.request, copy)).catch(()=>{});
         return resp;
-      }).catch(() => caches.match('/index.html'))
+      }).catch(() => caches.match('./index.html'))
     )
   );
 });
