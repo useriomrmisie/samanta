@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=yes,maximum-scale=5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Саманта">
+<meta name="theme-color" content="#000">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
+<title>Саманта</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{width:100%;height:100%;background:#000;overflow:hidden;
+    touch-action:pan-x pan-y pinch-zoom;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif}
+
+  /* ЗАГРУЗКА */
+  .splash{position:fixed;inset:0;background:#000;z-index:999;
+    display:flex;align-items:center;justify-content:center;transition:opacity .4s ease}
+  .splash.hide{opacity:0;pointer-events:none}
+  .splash-inner{position:relative;width:100%;height:100%;
+    display:flex;align-items:center;justify-content:center}
+  .splash-inner img{width:100%;height:100%;object-fit:contain;display:block;
+    user-select:none;-webkit-user-drag:none;pointer-events:none}
+
+  .load-circle{position:absolute;left:50%;top:72%;transform:translateX(-50%);
+    width:36px;height:36px;display:flex;align-items:center;justify-content:center}
+  .load-circle .ring{width:32px;height:32px;border-radius:50%;
+    border:3.5px solid rgba(47,123,255,.28);border-top-color:#2f7bff;
+    animation:spin .9s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ГЛАВНЫЙ ЭКРАН */
+  .screen{position:fixed;inset:0;background:#000;
+    display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .stage{position:relative;height:100%;aspect-ratio:1177/2428;max-width:100%}
+  .stage img{width:100%;height:100%;object-fit:fill;display:block;
+    user-select:none;-webkit-user-drag:none;pointer-events:none}
+
+  .hit{position:absolute;background:transparent;cursor:pointer;z-index:10;border-radius:10px}
+  .hit:active{background:rgba(255,255,255,.2)}
+  .hit-pass {left:6%;    top:49.4%; width:22%; height:10.3%}
+  .hit-snils{left:29.8%; top:49.4%; width:22%; height:10.3%}
+  .hit-inn  {left:53.4%; top:49.4%; width:22%; height:10.3%}
+
+  /* ДОКУМЕНТ */
+  .doc-screen{position:fixed;inset:0;background:#000;z-index:100;display:none;
+    padding-top:env(safe-area-inset-top)}
+  .doc-screen.show{display:flex;align-items:center;justify-content:center}
+  .doc-wrap{position:relative;max-width:100%;max-height:100%;
+    display:flex;align-items:center;justify-content:center}
+  .doc-wrap img{max-width:100%;
+    max-height:calc(100vh - env(safe-area-inset-top));
+    width:auto;height:auto;display:block;
+    -webkit-user-drag:none;user-select:none}
+  .back-hit{position:absolute;left:0;top:0;width:26%;height:15%;
+    background:transparent;cursor:pointer;z-index:20;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .back-hit:active{background:rgba(255,255,255,.08)}
+</style>
+</head>
+<body>
+
+<div class="splash" id="splash">
+  <div class="splash-inner">
+    <img src="load.jpg" alt="">
+    <div class="load-circle"><div class="ring"></div></div>
+  </div>
+</div>
+
+<div class="screen">
+  <div class="stage" id="stage">
+    <img src="bg.jpg" alt="" id="bgImg">
+    <div class="hit hit-pass"  id="openPass"></div>
+    <div class="hit hit-snils" id="openSnils"></div>
+    <div class="hit hit-inn"   id="openInn"></div>
+  </div>
+</div>
+
+<div class="doc-screen" id="docScreen">
+  <div class="doc-wrap" id="docWrap">
+    <img id="docImg" src="" alt="">
+    <div class="back-hit" id="backHit"></div>
+  </div>
+</div>
+
+<script>
+const splash    = document.getElementById("splash");
+const bgImg     = document.getElementById("bgImg");
+const docScreen = document.getElementById("docScreen");
+const docImg    = document.getElementById("docImg");
+const backHit   = document.getElementById("backHit");
+
+function openDoc(src){
+  docImg.src = src + "?v=" + Date.now();
+  docScreen.classList.add("show");
+}
+function closeDoc(){
+  docScreen.classList.remove("show");
+  docImg.src = "";
+}
+
+document.getElementById("openPass").addEventListener("click",  () => openDoc("pass.jpg"));
+document.getElementById("openSnils").addEventListener("click", () => openDoc("snils.jpg"));
+document.getElementById("openInn").addEventListener("click",   () => openDoc("inn.jpg"));
+
+let lastTap = 0;
+function handleBack(e){
+  const now = Date.now();
+  if (now - lastTap < 250) return;
+  lastTap = now;
+  if (e && e.cancelable) e.preventDefault();
+  closeDoc();
+}
+backHit.addEventListener("touchend", handleBack, { passive:false });
+backHit.addEventListener("click", handleBack);
+
+function hideSplash(){
+  splash.classList.add("hide");
+  setTimeout(() => splash.remove(), 450);
+}
+function waitBg(){
+  if (bgImg.complete && bgImg.naturalWidth > 0){
+    setTimeout(hideSplash, 1800);
+  } else {
+    bgImg.addEventListener("load",  () => setTimeout(hideSplash, 1800), { once:true });
+    bgImg.addEventListener("error", () => setTimeout(hideSplash, 1800), { once:true });
+  }
+}
+window.addEventListener("load", waitBg);
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
